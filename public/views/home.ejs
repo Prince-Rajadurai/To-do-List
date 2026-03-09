@@ -1,0 +1,244 @@
+<%- include("partials/header") %>
+
+    <div id="popup" class="popup"></div>
+
+    <div id="editOverlay" class="overlay"></div>
+
+    <div id="editPopup" class="popup">
+        <h3>Edit Task Description: <span id="editTaskName">---</span></h3>
+        <input type="text" id="editInput" placeholder="Enter new description">
+        <div class="popup-buttons">
+            <button id="saveEditBtn">Save</button>
+            <button id="cancelEditBtn">Cancel</button>
+        </div>
+    </div>
+
+
+
+    <main class="app-content">
+
+        <!-- Form -->
+        <section class="form-card">
+            <label for="task">Task Name</label>
+            <input type="text" id="task">
+
+            <label for="desc">Description</label>
+            <input type="text" id="desc">
+
+            <button id="addTaskBtn">Add Task</button>
+            <p id="status"></p>
+        </section>
+
+        <!-- Task List -->
+        <section class="task-section">
+            <div id="tasks-container">
+                Loading tasks...
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+
+    <script>
+        const taskInput = document.getElementById('task');
+        const descInput = document.getElementById('desc');
+        const addBtn = document.getElementById('addTaskBtn');
+        const status = document.getElementById('status');
+        const tasksContainer = document.getElementById('tasks-container');
+
+        const editOverlay = document.getElementById('editOverlay');
+        const editPopup = document.getElementById('editPopup');
+
+        const editTaskName = document.getElementById('editTaskName');
+        const editInput = document.getElementById('editInput');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+
+
+        let currentTaskName = "";
+
+        // Load tasks on page load
+        loadTasks();
+
+        // for status popup
+        const popup = document.getElementById('popup');
+        function showPopup(message, duration = 2500) {
+            const popup = document.getElementById('popup');
+            popup.textContent = message;
+            popup.classList.add('show');
+
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, duration);
+        }
+
+        // Enter in task name
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                descInput.focus();
+            }
+        });
+
+        // Enter in description button
+        descInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addBtn.click();
+                taskInput.focus();
+            }
+        });
+
+        // Enter in save edited input
+        editInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveEditBtn.click();
+            }
+        });
+
+        // Cancel Edit button
+        cancelEditBtn.addEventListener('click', () => {
+            editPopup.classList.remove('show');
+            editOverlay.classList.remove('show');
+        });
+
+
+        // Save Edit button
+        saveEditBtn.addEventListener('click', async () => {
+            const description = editInput.value.trim();
+            if (!description) {
+                showPopup("Please enter a description!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/todos', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ taskName:currentTaskName, description })
+                });
+
+                const result = await response.json();
+
+                showPopup(result.message || result.error);
+
+                editPopup.classList.remove('show');
+                editOverlay.classList.remove('show');
+
+                loadTasks();
+            } catch (err) {
+                showPopup("Failed to edit task");
+            }
+        });
+
+        // for features of editing and deleting
+        tasksContainer.addEventListener("click", async (e) => {
+            const btn = e.target;
+            if (btn.tagName != 'BUTTON') return;
+
+            const action = btn.dataset.action;
+            const taskName = btn.dataset.task;
+
+            if (action === "delete") {
+                try {
+                    const response = await fetch('/todos', {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ taskName })
+                    });
+
+                    const result = await response.json();
+
+                    showPopup(result.message || result.error);
+
+                } catch (err) {
+                    listStatus.textContent = "Failed to delete task"
+                }
+
+            }
+
+            if (action === "edit") {
+                currentTaskName = taskName;
+                editInput.value="";
+                editTaskName.textContent = currentTaskName;
+                editPopup.classList.add('show');
+                editOverlay.classList.add('show');
+                editInput.focus();
+            }
+
+            loadTasks();
+        });
+
+        // for add task button
+        addBtn.addEventListener('click', async () => {
+            const task = taskInput.value.trim();
+            const description = descInput.value.trim();
+
+            if (!task || !description) {
+                showPopup("Please enter both task and description!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/todos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ task, description })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    status.textContent = result.message;
+                    taskInput.value = '';
+                    descInput.value = '';
+                    loadTasks();
+                } else {
+                    showPopup(result.error);
+                }
+
+            } catch (err) {
+                showPopup("Failed to add task!");
+            }
+        });
+
+
+        async function loadTasks() {
+            try {
+                const response = await fetch('/todos');
+                const tasks = await response.json();
+
+                if (tasks.length === 0) {
+                    tasksContainer.innerHTML = '<p>No tasks yet 📝</p>';
+                    return;
+                }
+
+                tasksContainer.innerHTML = '';
+                tasks.forEach((t, i) => {
+                    const taskDiv = document.createElement('div');
+                    taskDiv.className = 'task card';
+                    taskDiv.innerHTML = `
+<h2>${i + 1}. ${t.task}</h2>
+<p>${t.description}</p>
+<div class="task-buttons">
+<button data-action="edit" data-task="${t.task}">Edit</button>
+<button data-action="delete" data-task="${t.task}">Delete</button>
+</div>
+            `;
+                    tasksContainer.appendChild(taskDiv);
+                });
+
+            } catch (err) {
+                showPopup('<p>Error loading tasks</p>');
+                console.error(err);
+            }
+        }
+    </script>
+    <%- include("partials/footer") %>

@@ -1,0 +1,344 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #f4f6f9;
+    color: #2c2f36;
+}
+
+nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #1f2937;
+    flex-shrink: 0;
+}
+
+nav a[href="/"] {
+    text-decoration: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+#pages {
+    margin-left: auto;
+    display: flex;
+    gap: 1.5rem;
+}
+
+#pages a {
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+#pages a:hover {
+    color: #ffffff;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+
+main.app-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem;
+}
+
+.form-card {
+    max-width: 450px;
+    margin: 0 auto 2.5rem;
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.form-card label {
+    display: block;
+    margin-top: 1rem;
+    font-weight: bold;
+}
+
+.form-card input {
+    width: 100%;
+    padding: 0.7rem;
+    margin-top: 0.4rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+button{
+    cursor: pointer;
+}
+#addTaskBtn {
+    margin-top: 1.5rem;
+    padding: 0.7rem 1.5rem;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+#addTaskBtn:hover {
+    background-color: #1d4ed8;
+}
+
+#status {
+    margin-top: 1rem;
+    color: #2563eb;
+    font-weight: bold;
+}
+
+
+#tasks-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;   
+}
+
+
+.task.card {
+    width: 350px;   
+    min-height: 160px; 
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+
+.task.card h2 {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 0.8rem;
+}
+
+.task.card p {
+    font-size: 1.2rem;
+    color: #4b5563;
+    margin-bottom: 1rem;   
+}
+
+
+.task-buttons {
+    margin-top: auto;  
+    display: flex;
+    gap: 0.5rem;
+    flex-direction: column; 
+}
+
+.task-buttons button {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+    border-radius: 5px;
+    border: none;
+}
+
+
+
+.task.card button[data-action="edit"] {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.task.card button[data-action="edit"]:hover {
+    background-color: #d97706;
+}
+
+.task.card button[data-action="delete"] {
+    background-color: #ef4444;
+    color: white;
+}
+
+.task.card button[data-action="delete"]:hover {
+    background-color: #dc2626;
+}
+
+.task-section h3 {
+    margin-top: 1.5rem;
+}
+
+#listStatus {
+    color: #2563eb;
+    font-weight: bold;
+}
+
+.info-page {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.info-card {
+    background-color: #ffffff;
+    max-width: 800px;
+    width: 100%;
+    padding: 2.5rem;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.info-text {
+    color: #4b5563;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.creator,
+.contact-details {
+    line-height: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+footer {
+    background-color: #1f2937;
+    text-align: center;
+    padding: 1rem;
+    flex-shrink: 0;
+}
+
+footer p {
+    color: #d1d5db;
+    font-size: 0.85rem;
+}
+
+#pages a {
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#pages a.active {
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.popup {
+    position: absolute;
+    top: 70px; 
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 0.8rem 1.2rem;
+    background-color: #2563eb;
+    color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    z-index: 1000;
+    max-width: 500px;
+    text-align: center;
+}
+
+.popup.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1500;
+}
+
+.overlay.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+#editPopup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+    width: 400px;
+    max-width: 90%;
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    text-align: center;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 2000;
+}
+
+#editPopup.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+#editPopup h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    color: black;
+}
+
+#editPopup input {
+    width: 100%;
+    padding: 0.8rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 1rem;
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.popup-buttons button {
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#saveEditBtn {
+    background-color: #2563eb;
+    color: white;
+}
+
+#cancelEditBtn {
+    background-color: #ef4444;
+    color: white;
+}
+
